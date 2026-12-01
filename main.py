@@ -23,8 +23,10 @@ def main() -> int:
         print("error: entry must be a single non-blank line", file=sys.stderr)
         return 1
     data = text.encode("utf-8")
-    if data.decode("utf-8") != text:
-        print("error: entry is not valid UTF-8", file=sys.stderr)
+    import unicodedata
+    bad = [ch for ch in text if unicodedata.category(ch) == "Cc"]
+    if bad:
+        print(f"error: entry contains control characters: {bad!r}", file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     path = os.path.join(out_dir, "entry.txt")
