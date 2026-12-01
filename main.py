@@ -42,6 +42,16 @@ def main() -> int:
     if written != data:
         print("error: written entry.txt does not match expected bytes", file=sys.stderr)
         return 1
+    # Cross-check against the shipped entry.txt: the program and the
+    # repository must agree on the entry text; fail loudly on drift.
+    here = os.path.dirname(os.path.abspath(__file__))
+    shipped = os.path.join(here, "entry.txt")
+    if os.path.exists(shipped):
+        with open(shipped, "rb") as f:
+            shipped_data = f.read()
+        if shipped_data != data:
+            print("error: shipped entry.txt differs from the embedded entry", file=sys.stderr)
+            return 1
     print(f"wrote {path} ({len(text)} chars, {len(data)} bytes, "
           f"sha256 {hashlib.sha256(data).hexdigest()})")
     return 0
